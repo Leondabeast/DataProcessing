@@ -1,0 +1,1 @@
+SELECT AVG(rating) FROM RATINGS WHERE movie_id IN (SELECT id FROM movies WHERE year = 2012);

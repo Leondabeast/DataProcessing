@@ -1,0 +1,138 @@
+
+import matplotlib.pyplot as plt
+import math
+import random
+import time
+
+
+class Creature():
+    def __init__(self, pos_x, pos_y, angle,  alive=True, speed=0.01, color='black'):
+        self.pos_x = pos_x
+        self.pos_y = pos_y
+        self.angle = angle
+        self.alive = alive
+        self.speed = speed
+        self.color = color
+    
+    def step(self):
+        if self.pos_x + self.speed * math.cos(self.angle) > 1:
+            self.angle = math.pi + self.angle
+        elif self.pos_x + self.speed * math.cos(self.angle) < 0:
+            self.angle = math.pi + self.angle
+        elif self.pos_y + self.speed * math.sin(self.angle) > 1:
+            self.angle = math.pi + self.angle
+        elif self.pos_y + self.speed * math.sin(self.angle) < 0:
+            self.angle = math.pi + self.angle
+        else:
+            self.pos_y += self.speed * math.sin(self.angle)
+            self.pos_x += self.speed * math.cos(self.angle)
+
+
+
+
+
+
+
+class Rabbit(Creature):
+    def __init__(self, pos_x, pos_y, angle, speed = 0.01, color = 'blue'):
+        super().__init__(pos_x, pos_y, angle)
+        self.speed = speed
+        self.color = color
+
+    def step(self):
+        x = random.randint(0, 100)
+        if x <= 20:
+            self.angle += random.uniform(-math.pi/2, math.pi/2)
+
+        super().step()
+
+
+class Fox(Creature):
+    def __init__(self, pos_x, pos_y, angle, hunger=0, speed = 0.03, color = 'red'):
+        super().__init__(pos_x, pos_y, angle)
+        self.hunger = hunger
+        self.speed = speed
+        self.color = color
+
+
+    def step(self):
+        x = random.randint(0, 100)
+        if x <= 20:
+            self.angle += random.uniform(-math.pi/4, math.pi/4)
+        self.hunger += 1
+        if self.hunger > 80:
+            self.alive = False
+        
+
+        super().step()
+
+
+class Experiment():
+    def __init__(self, iterations, number_of_rabbits, number_of_foxes):
+        self.iterations = iterations
+        self.number_of_rabbits = number_of_rabbits
+        self.number_of_foxes = number_of_foxes
+        self.creatures = []
+        self.add_rabbits(self.number_of_rabbits)
+        self.add_foxes(self.number_of_foxes)
+
+    def add_rabbits(self, number_of_rabbits):
+        for i in range(number_of_rabbits):
+            self.creatures.append(Rabbit(random.uniform(0, 1), random.uniform(0, 1), random.uniform(0, math.pi)))
+            print(self.creatures[i].pos_x, self.creatures[i].pos_y, self.creatures[i].angle)
+
+
+    def add_foxes(self, number_of_foxes):
+        for i in range(number_of_foxes):
+            self.creatures.append(Fox(random.uniform(0, 1), random.uniform(0, 1), random.uniform(0, math.pi)))
+            print(self.creatures[i].pos_x, self.creatures[i].pos_y, self.creatures[i].angle)
+
+    
+    def run(self, iterations=None):
+        if iterations == None:
+            iterations = self.iterations
+        self.setup_plot()
+        for i in range(iterations):
+            
+            
+            
+            self.step()
+            self.resolve_deaths()
+            
+            
+            self.draw()
+
+    def resolve_deaths(self):
+        for creature in self.creatures:
+            if creature.alive == False:
+                self.creatures.remove(creature)
+
+            
+
+
+    def step(self):
+        for rabbit in self.creatures:
+            
+            rabbit.step()
+
+    def draw(self):
+        for rabbit in self.creatures:
+            
+            self.ax1.axis([0, 1, 0, 1])
+
+            self.ax1.scatter(rabbit.pos_x, rabbit.pos_y, color=rabbit.color)
+
+        plt.draw()
+        plt.pause(0.02)
+        self.ax1.cla()
+
+    def setup_plot(self):
+        self.fig, self.ax1 = plt.subplots(1)
+        self.ax1.set_aspect('equal')
+        self.ax1.axes.get_xaxis().set_visible(False)
+        self.ax1.axes.get_yaxis().set_visible(False)
+
+if __name__ == "__main__":
+    
+    my_experiment = Experiment(200, 2, 1)
+    my_experiment.run()

@@ -1,0 +1,1 @@
+SELECT rating, (SELECT title FROM movies WHERE id = ratings.movie_id) as title FROM ratings WHERE movie_id IN (SELECT id FROM movies WHERE year = 2010) Order By rating DESC, title ASC;
